@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Message From My Heart ❤️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;font-family:Georgia,'Times New Roman',serif;background:linear-gradient(135deg,#ffe0e9,#f8cbd9,#fff1f5);color:#79364e;display:flex;justify-content:center;align-items:center;padding:20px;overflow-x:hidden;transition:background 1s}
+.card{width:100%;max-width:540px;min-height:480px;padding:30px 23px;border-radius:27px;background:rgba(255,255,255,.87);box-shadow:0 12px 40px rgba(150,55,90,.16);border:1px solid rgba(255,255,255,.8);text-align:center;position:relative;z-index:2;animation:appear .7s ease}
+@keyframes appear{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+h1{font-size:29px;margin-bottom:17px;color:#a83e65}
+h2{font-size:25px;margin:12px 0 20px;color:#a83e65}
+.emoji{font-size:48px;margin:15px 0;animation:heartbeat 1.5s infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.intro,.message,.endingText{font-size:17px;line-height:1.8;white-space:pre-line;color:#744052}
+.message{text-align:left;margin:15px 0 25px}
+button{border:0;padding:14px 20px;border-radius:30px;font-size:15px;font-weight:bold;cursor:pointer;margin:7px 4px;transition:transform .2s,box-shadow .2s}
+button:active{transform:scale(.96)}
+.primary{color:white;background:linear-gradient(135deg,#e85c91,#bd4778);box-shadow:0 5px 15px rgba(190,65,115,.25)}
+.secondary{color:#a13e66;background:#ffe3ec;border:1px solid #f5bfd0}
+button:hover{transform:translateY(-2px)}
+.small{font-size:13px;opacity:.75;margin-top:15px}
+.heart{position:fixed;bottom:-30px;pointer-events:none;z-index:1;animation:floatUp linear forwards;opacity:.7}
+@keyframes floatUp{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+.hidden{display:none!important}
+@media(max-width:400px){.card{padding:25px 17px}h1{font-size:25px}.message,.intro,.endingText{font-size:16px}button{width:100%;margin:7px 0}}
+</style>
+</head>
+<body>
+<div class="card">
+<section id="startScreen">
+<div class="emoji">💗</div>
+<h1>A Message From My Heart</h1>
+<p class="intro">Sometimes we make mistakes and say things
+without thinking about how much they can hurt.
+
+I have something important to say.
+Please read it whenever you feel comfortable.
+
+No pressure. Your feelings matter too. ❤️</p>
+<br><button class="primary" onclick="start()">PLEASE READ THIS ❤️</button>
+</section>
+
+<section id="levelScreen" class="hidden">
+<div class="emoji" id="emoji">🥺</div>
+<h2 id="levelTitle"></h2>
+<p class="message" id="message"></p>
+<button class="primary" onclick="forgive()">I FORGIVE YOU ❤️</button>
+<button class="secondary" id="noButton" onclick="nextLevel()">NO</button>
+<button class="secondary hidden" id="timeButton" onclick="needTime()">GIVE ME SOME TIME</button>
+<p class="small" id="smallText">Take your time. Your feelings matter. ❤️</p>
+</section>
+
+<section id="finalScreen" class="hidden">
+<div class="emoji">💖</div><h1>Thank You ❤️</h1>
+<p class="endingText">Thank you for reading everything.
+
+Your forgiveness means a lot, but I also understand that trust takes time.
+
+I don't want my words to be just promises. I want my actions to show that I am learning from my mistake.
+
+You deserved better words from me. I'm truly sorry.
+
+Take care of yourself. ❤️</p>
+</section>
+
+<section id="timeScreen" class="hidden">
+<div class="emoji">🌷</div><h1>I'll Give You Time</h1>
+<p class="endingText">I understand.
+
+You don't have to forgive me immediately. I respect your feelings and your decision.
+
+I am genuinely sorry for what I said. I'll take responsibility for my mistake and work on becoming better.
+
+Take all the time you need. ❤️</p>
+</section>
+</div>
+
+<script>
+const FORMSPREE_URL="https://formspree.io/f/mdezyjbq";
+let level=0;
+
+const messages = [
+`Sorry Baby,
+I lost my control and spoke to you in a way I shouldn't have.
+I know those words could have hurt you.
+You didn't deserve to hear them from me.
+I am not making excuses for my behaviour.
+I genuinely regret speaking like that.
+I will try to handle my emotions better.`,
+`Sorry Baby,
+I wish I had paused before saying those things.
+My reaction was wrong, and I accept that.
+You deserved patience, not those words.
+I cannot change what happened.
+But I can learn from it and improve.
+I am truly sorry for hurting your feelings.`,
+`Sorry Baby,
+I know an apology cannot instantly fix everything.
+Still, I want you to know that I regret my behaviour.
+I lost control instead of thinking carefully.
+That was my responsibility.
+You didn't deserve that treatment.
+I will work on responding more calmly.`,
+`Sorry Baby,
+I should have chosen my words more carefully.
+Being upset doesn't make hurtful words okay.
+I understand that now.
+I am sorry for letting my reaction take over.
+You deserved respect even during a disagreement.
+I will remember that.`,
+`Sorry Baby,
+I keep thinking about how I handled that moment.
+I could have spoken calmly, but I didn't.
+I accept that I made a mistake.
+I don't want to justify it.
+Your feelings matter, and I should have considered them.
+Please know that I am genuinely sorry.`,
+`Sorry Baby,
+I should have listened instead of reacting immediately.
+I let my emotions decide my words.
+That wasn't fair to you.
+You didn't deserve to be spoken to like that.
+I want to become more thoughtful with my words.
+I regret what happened.`,
+`Sorry Baby,
+I know I cannot take those words back.
+I wish I had handled everything differently.
+I lost control, and I accept my mistake.
+You were not responsible for my reaction.
+I should have managed my feelings better.
+I am sincerely sorry.`,
+`Sorry Baby,
+I don't want to pretend that nothing happened.
+I know my words may have affected you.
+I should have been more careful and understanding.
+Instead, I reacted badly.
+I take responsibility for that.
+I will try to make better choices next time.`,
+`Sorry Baby,
+Sometimes silence would have been better than my reaction.
+I should have taken a moment to calm down.
+You deserved kindness, not frustration.
+I understand that my words were wrong.
+I am sorry for making that moment difficult.
+I want to learn from this.`,
+`Sorry Baby,
+I know saying sorry is only the beginning.
+I need to show improvement through my actions.
+I lost control and spoke carelessly.
+That was not okay.
+You deserved a respectful conversation.
+I genuinely regret my behaviour.`,
+`Sorry Baby,
+I should never have allowed frustration to control my words.
+I know I could have handled things differently.
+You didn't deserve to feel hurt because of my reaction.
+I am accepting my mistake without excuses.
+I want to become calmer and more understanding.
+Please accept my sincere apology whenever you feel ready.`,
+`Sorry Baby,
+I wish I had thought about your feelings before speaking.
+My words were not as careful as they should have been.
+I understand that now.
+I cannot undo the moment.
+But I can take responsibility for it.
+I am truly sorry.`,
+`Sorry Baby,
+I know I made the situation worse with my reaction.
+I should have communicated instead of speaking harshly.
+You deserved understanding.
+I am sorry for not showing that.
+I will try to listen more and react less.
+Your feelings deserve respect.`,
+`Sorry Baby,
+I am not proud of how I behaved.
+I lost control and said things I shouldn't have.
+I know that is not an excuse.
+You didn't deserve those words.
+I want to improve the way I handle difficult moments.
+I sincerely apologise.`,
+`Sorry Baby,
+I should have remembered that words can stay in someone's mind.
+I spoke without thinking carefully.
+That was my mistake.
+I understand if you need time.
+I will not force you to feel okay.
+I am genuinely sorry for hurting your feelings.`,
+`Sorry Baby,
+I wish I had taken a breath before responding.
+A calm conversation would have been better.
+Instead, I let my emotions take control.
+I accept that I was wrong.
+You deserved patience and respect.
+I am sorry for not giving you that.`,
+`Sorry Baby,
+I don't want to hide behind anger or frustration.
+My reaction was my responsibility.
+I should have chosen better words.
+You didn't deserve to hear those things.
+I am learning that being upset is never a reason to hurt someone.
+I truly regret it.`,
+`Sorry Baby,
+I know I should have treated that moment more carefully.
+I reacted instead of understanding.
+That was unfair.
+I am sorry for the words I used.
+I want my future actions to show improvement.
+I will keep working on myself.`,
+`Sorry Baby,
+I understand that my apology cannot decide how you feel.
+You have every right to your feelings.
+I lost control and spoke badly.
+I should have handled it differently.
+I regret making you experience that.
+I am sincerely sorry.`,
+`Sorry Baby,
+I should have made space for a calm conversation.
+Instead, my words made things harder.
+I accept that I was wrong.
+You deserved better from me in that moment.
+I will try to be more patient.
+I genuinely apologise.`,
+`Sorry Baby,
+I am thinking about the way I reacted.
+I could have stopped and chosen kinder words.
+But I didn't, and I regret that.
+You didn't deserve those words.
+I won't use my emotions as an excuse.
+I am truly sorry.`,
+`Sorry Baby,
+I know respect matters even when people disagree.
+I failed to show that in the moment.
+I lost control of my words.
+That was not fair to you.
+I want to communicate with more care.
+Please know I regret my behaviour.`,
+`Sorry Baby,
+I should have understood before responding.
+I let frustration speak for me.
+That was a mistake.
+You deserved a calmer response.
+I am sorry for making you feel hurt.
+I will try to do better.`,
+`Sorry Baby,
+I cannot change the past conversation.
+But I can be honest about my mistake.
+I spoke in a way I shouldn't have.
+You didn't deserve it.
+I am taking this seriously.
+I hope my actions can show that I mean my apology.`,
+`Sorry Baby,
+I wish I had handled my emotions with more maturity.
+I reacted too quickly.
+My words were my responsibility.
+You deserved patience and kindness.
+I am sorry for not showing those things.
+I will keep learning from this.`,
+`Sorry Baby,
+I don't expect one message to make everything normal.
+I only want to acknowledge that I was wrong.
+I lost control and spoke carelessly.
+That should not have happened.
+Your feelings are important.
+I am genuinely sorry.`,
+`Sorry Baby,
+I should have been careful with every word.
+I know my reaction was not right.
+You didn't deserve to be spoken to that way.
+I accept my mistake.
+I want to become better at handling disagreements.
+I truly regret what happened.`,
+`Sorry Baby,
+I am sorry for letting one difficult moment affect the way I spoke.
+I should have paused and thought.
+Instead, I reacted without enough care.
+That was wrong.
+I understand why you may feel upset.
+I will respect your feelings.`,
+`Sorry Baby,
+I should have chosen understanding over frustration.
+My words could have been much kinder.
+I know I made a mistake.
+I am not asking you to forget it instantly.
+I want to learn from it.
+I am sincerely sorry.`,
+`Sorry Baby,
+I know you deserved a respectful response.
+I didn't give you that.
+I let my emotions take control.
+That is something I need to work on.
+I am sorry for the way I spoke.
+I will try to make better choices.`,
+`Sorry Baby,
+I should have thought about the impact of my words.
+I cannot undo what I said.
+But I can accept that it was wrong.
+You didn't deserve that reaction.
+I am sorry without any excuses.
+I hope I can show improvement over time.`,
+`Sorry Baby,
+I want to communicate better instead of reacting in anger.
+I know I failed to do that.
+You deserved calm and respectful words.
+I am sorry for not choosing them.
+I will work on being more patient.
+I genuinely regret my behaviour.`,
+`Sorry Baby,
+I should have controlled my reaction.
+I know my words were not okay.
+I don't want to minimise how you feel.
+Your feelings are valid.
+I accept that I made a mistake.
+I am truly sorry.`,
+`Sorry Baby,
+I wish I had handled the situation with more care.
+I spoke before thinking.
+That was unfair to you.
+I know an apology needs honest effort behind it.
+I will try to show that effort.
+Please know I regret my words.`,
+`Sorry Baby,
+I don't want my apology to sound like an excuse.
+I lost control, and that was my mistake.
+You didn't deserve those words.
+I should have treated the conversation more respectfully.
+I am sorry for hurting your feelings.
+I will work on my reactions.`,
+`Sorry Baby,
+I know I could have chosen a better way to express myself.
+I didn't, and I regret it.
+You deserved kindness even if I was upset.
+I should have remembered that.
+I am taking responsibility.
+I am genuinely sorry.`,
+`Sorry Baby,
+I want to learn to pause before speaking.
+I want to understand instead of reacting.
+I know I didn't do that this time.
+My words were hurtful, and I accept that.
+You deserved better.
+I am sorry.`,
+`Sorry Baby,
+I know trust and comfort should be treated carefully.
+My reaction did not show that care.
+I spoke without thinking.
+That was wrong.
+I am sorry for the way I handled things.
+I will try to do better through my actions.`,
+`Sorry Baby,
+I cannot ask you to ignore what happened.
+I can only admit that I made a mistake.
+I lost control and spoke badly.
+You didn't deserve that.
+I respect however you feel right now.
+I am truly sorry.`,
+`Sorry Baby,
+I should have kept my words gentle even in a difficult moment.
+I let frustration take over.
+That was not your fault.
+I accept responsibility for what I said.
+I want to improve my communication.
+Please accept my sincere apology whenever you are ready.`,
+`Sorry Baby,
+I know that my intentions do not erase the impact of my words.
+I should have been more careful.
+I am sorry for speaking that way.
+You deserved respect.
+I will try to handle my emotions more responsibly.
+I regret my mistake.`,
+`Sorry Baby,
+I should have listened with patience.
+I should have spoken with kindness.
+Instead, I lost control.
+I understand that this was wrong.
+I am not asking you to pretend it didn't happen.
+I am genuinely sorry.`,
+`Sorry Baby,
+I want to take this as a lesson.
+I need to think before reacting.
+I need to choose words that do not hurt.
+I know I failed at that.
+You didn't deserve those words.
+I am sorry, and I will work on improving.`,
+`Sorry Baby,
+I know this situation could have been handled better.
+I should have stayed calm.
+I should have communicated respectfully.
+I did neither, and I regret it.
+I accept responsibility for my behaviour.
+I am truly sorry.`,
+`Sorry Baby,
+I don't want to repeat the same mistake.
+I want to recognise when my emotions are taking over.
+I want to pause and speak thoughtfully.
+You deserved that care from me.
+I am sorry I didn't show it.
+I will keep trying to improve.`,
+`Sorry Baby,
+I understand if these words need time to settle.
+I won't rush your feelings.
+I know I spoke badly.
+I should have controlled my reaction.
+You deserved better words.
+I sincerely apologise.`,
+`Sorry Baby,
+I am sorry for making a difficult moment even harder.
+I should have been more understanding.
+I let my frustration decide how I spoke.
+That was my mistake.
+I will work on being more thoughtful.
+I genuinely regret it.`,
+`Sorry Baby,
+I know that respect is shown through words and actions.
+I did not show enough of it in that moment.
+I accept that I was wrong.
+You didn't deserve to be hurt by my words.
+I am sorry.
+I hope I can demonstrate change with time.`,
+`Sorry Baby,
+I should have taken responsibility sooner.
+I should not have let my reaction become an excuse.
+I know I was wrong.
+You deserved patience and care.
+I am sorry for not giving you that.
+I will learn from this moment.`,
+`Sorry Baby,
+I want you to know that I understand my mistake.
+I spoke without thinking about your feelings.
+That was careless.
+I should have chosen a better response.
+I am sorry for hurting you.
+I will work on responding with more respect.`,
+`Sorry Baby,
+I know that words matter.
+I know that apologies matter too.
+But actions matter most.
+I lost control and spoke badly.
+I accept that mistake without blaming anything else.
+I am truly sorry.`,
+`Sorry Baby,
+I wish I could have handled that moment differently.
+I should have stayed calm and listened.
+Instead, I reacted.
+I know that was unfair.
+You deserved a respectful conversation.
+I regret the way I spoke.`,
+`Sorry Baby,
+I am not asking you to forget everything.
+I am only acknowledging that I was wrong.
+My reaction was not okay.
+You deserved better from me.
+I respect your feelings and your space.
+I am sincerely sorry.`,
+`Sorry Baby,
+I want to become someone who thinks before speaking.
+Someone who listens even when emotions are high.
+I know I did not do that.
+I let my control slip.
+You didn't deserve those words.
+I am sorry for my behaviour.`,
+`Sorry Baby,
+I know I cannot fix everything with a few lines.
+But I can start by admitting my mistake.
+I spoke in a way I shouldn't have.
+I should have treated your feelings with more care.
+I regret what happened.
+I am truly sorry.`,
+`Sorry Baby,
+I should have handled my frustration privately and calmly.
+I should not have allowed it to affect my words.
+I know that I made a mistake.
+You deserved kindness.
+I am sorry for not showing it.
+I will work on my behaviour.`,
+`Sorry Baby,
+I want to be more careful with the way I communicate.
+I know my words may have hurt.
+I accept responsibility for saying them.
+I will not blame you for my reaction.
+You deserved respect.
+I genuinely apologise.`,
+`Sorry Baby,
+I know that a better response was possible.
+I should have paused instead of reacting.
+I should have listened instead of speaking harshly.
+I failed to do that.
+I am sorry for my mistake.
+I will try to make a real change.`,
+`Sorry Baby,
+I understand that you may still be upset.
+I won't tell you how to feel.
+I know I lost control and spoke badly.
+You didn't deserve that.
+I am sorry for the impact of my words.
+Your feelings deserve respect.`,
+`Sorry Baby,
+I want this apology to be honest, not just emotional.
+I know I need to improve.
+I need to control my reactions.
+I need to choose respectful words.
+I accept that I failed in that moment.
+I am genuinely sorry.`,
+`Sorry Baby,
+I know I cannot change what has already been said.
+I can only learn from it and do better.
+I should have spoken with patience.
+I should have respected your feelings.
+I regret that I didn't.
+Please know that I am sorry.`,
+`Sorry Baby,
+I want to remember this moment as a reason to grow.
+Not as something to repeat.
+I lost control, and my words were wrong.
+You didn't deserve to hear them.
+I accept my responsibility.
+I am truly sorry.`,
+`Sorry Baby,
+I know that you deserve honesty and respect.
+I should have given you both in that moment.
+I reacted badly and I regret it.
+I am not making excuses.
+I want to improve through consistent actions.
+I sincerely apologise.`,
+`Sorry Baby,
+I have reached the last message, but I don't expect you to make a decision just because you read it.
+
+I lost my control, and that is why I spoke to you in a way I never should have. I know those words may have hurt you, and I am genuinely sorry for that.
+
+You didn't deserve those words. You deserved patience, kindness, understanding and respect, even if I was upset. I should have paused, thought about what I was saying and chosen a better way to express myself.
+
+I am not blaming the situation, my mood or anyone else. My reaction was my responsibility, and I accept that I made a mistake.
+
+I cannot go back and change that conversation. I cannot take those words out of the past. But I can learn from what happened and make a real effort to become more careful with my words.
+
+I want to work on controlling my reactions, listening properly and communicating calmly instead of allowing frustration to decide what I say.
+
+I don't want this apology to be just a beautiful message on a website. I want my behaviour to show that I understand what went wrong.
+
+I know forgiveness cannot be demanded. You have your own feelings, and I respect them. If you need time, I will understand. If you are still hurt, I will not tell you that you shouldn't be.
+
+I am truly sorry for speaking to you that way. I wish I had handled that moment with more care.
+
+Thank you for reading all of this. Whatever you decide, I hope you know that I recognise my mistake and that I genuinely want to do better.
+
+Sorry Baby. ❤️`
+];
+
+const titles = [
+"My First Apology ❤️","A Small Request 🌷","From My Heart 💗","I Was Wrong 🥺","Please Read This 💌",
+"A Moment of Honesty","My Regret","Words I Should Have Said","A Little More Sorry","Understanding My Mistake",
+"An Honest Apology","I Should Have Known Better","Please Understand","Learning From My Mistake","Your Feelings Matter",
+"A Thought From My Heart","No More Excuses","I Accept My Mistake","Words With Respect","A Promise to Improve",
+"I Wish I Had Paused","An Apology From Me","Choosing Better Words","Understanding Your Feelings","A Lesson for Me",
+"Taking Responsibility","Trying to Be Better","A Sincere Sorry","Respecting Your Feelings","My Honest Regret",
+"I Know I Was Wrong","A Better Way Forward","Learning Patience","Words That Matter","An Important Apology",
+"My Responsibility","Trying to Understand","With Genuine Regret","Respect Comes First","A Promise to Learn",
+"I Could Have Done Better","An Honest Thought","Please Take Your Time","Learning to Listen","From the Bottom of My Heart",
+"I Want to Improve","No Excuses, Just Sorry","A Moment to Reflect","I Understand Now","My Sincere Apology",
+"Trying Again","With Respect","A Promise Through Actions","I Am Truly Sorry","One Last Thing","My Heartfelt Apology ❤️"
+];
+
+const emojis=["🥺","💗","🌷","💌","❤️","🫶","🌸","💕","🥹","💖"];
+
+function showScreen(id){
+ document.querySelectorAll(".card section").forEach(section=>section.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function start(){level=1;showLevel();}
+function showLevel(){
+ showScreen("levelScreen");
+ document.getElementById("emoji").innerText=emojis[(level-1)%emojis.length];
+ document.getElementById("levelTitle").innerText=titles[level-1];
+ document.getElementById("message").innerText=messages[level-1];
+ const noButton=document.getElementById("noButton");
+ const timeButton=document.getElementById("timeButton");
+ if(level===60){noButton.classList.add("hidden");timeButton.classList.remove("hidden");}
+ else{noButton.classList.remove("hidden");timeButton.classList.add("hidden");}
+ document.getElementById("smallText").innerText=level===60?"Whatever you decide, I will respect it. ❤️":"Take your time. Your feelings matter. ❤️";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function nextLevel(){if(level<60){level++;showLevel();}}
+
+function sendNotification(choice){
+ fetch(FORMSPREE_URL,{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Accept":"application/json"},
+  body:JSON.stringify({
+   subject:"Apology Website Response ❤️",
+   choice:choice,
+   level:level,
+   time:new Date().toLocaleString()
+  })
+ }).then(response=>{
+  if(!response.ok)console.error("Formspree error:",response.status);
+  return response.json();
+ }).then(data=>console.log("Formspree response:",data))
+ .catch(error=>console.error("Email notification failed:",error));
+}
+
+function forgive(){
+ showScreen("finalScreen");
+ document.body.style.background="linear-gradient(135deg,#ffd6e5,#fff0f5,#f8cbd9)";
+ sendNotification("I FORGIVE YOU ❤️");
+}
+function needTime(){
+ showScreen("timeScreen");
+ document.body.style.background="linear-gradient(135deg,#ffe0e9,#fff1f5,#f8cbd9)";
+ sendNotification("GIVE ME SOME TIME");
+}
+
+function createHeart(){
+ const heart=document.createElement("div");
+ heart.className="heart";
+ heart.innerText=["❤️","💕","💗","💖","🌸"][Math.floor(Math.random()*5)];
+ heart.style.left=Math.random()*100+"vw";
+ heart.style.fontSize=(14+Math.random()*20)+"px";
+ heart.style.animationDuration=(5+Math.random()*5)+"s";
+ document.body.appendChild(heart);
+ setTimeout(()=>heart.remove(),10000);
+}
+setInterval(createHeart,650);
+console.log("Total apology messages:",messages.length);
+</script>
+</body>
+</html>
